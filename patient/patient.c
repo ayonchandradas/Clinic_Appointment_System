@@ -301,8 +301,112 @@ char appointmentDate[20];
 char appointmentTime[20];
 char reason[100];
 FILE *file;
+char doctorName[50];
+char doctorEmail[50];
+
+char doctorNames[50][50];
+char doctorEmails[50][50];
+char doctorSpecialists[50][50];
+
+char line[256];
+char *token;
+
+int doctorCount = 0;
+int choice;
+
+FILE *doctorFile;
 
 printf("\n--- Book Appointment ---\n");
+
+doctorFile = fopen("database/users.csv", "r");
+
+if (doctorFile == NULL)
+{
+    printf("Error opening user database!\n");
+    return;
+}
+
+while (fgets(line, sizeof(line), doctorFile) != NULL)
+{
+    token = strtok(line, ",");
+
+    if (token == NULL)
+        continue;
+
+    strcpy(doctorNames[doctorCount], token);
+
+    token = strtok(NULL, ",");
+
+    if (token == NULL)
+        continue;
+
+    strcpy(doctorEmails[doctorCount], token);
+
+    strtok(NULL, ",");  // Skip salt
+    strtok(NULL, ",");  // Skip hash
+
+    token = strtok(NULL, ",");
+
+    
+    if (token != NULL)
+{
+    token[strcspn(token, "\r\n")] = '\0';
+
+    if (strcmp(token, "doctor") == 0)
+    {
+        token = strtok(NULL, ",");
+
+        if (token != NULL)
+        {
+            token[strcspn(token, "\r\n")] = '\0';
+            strcpy(doctorSpecialists[doctorCount], token);
+        }
+        else
+        {
+            strcpy(doctorSpecialists[doctorCount], "Not Specified");
+        }
+
+        doctorCount++;
+
+        if (doctorCount >= 50)
+            break;
+    }
+}
+
+}
+
+fclose(doctorFile);
+
+if (doctorCount == 0)
+{
+    printf("No Doctor Available!\n");
+    return;
+}
+
+printf("\nAvailable Doctors:\n");
+
+for (int i = 0; i < doctorCount; i++)
+{
+    printf("%d. %s - %s\n",
+            i + 1,
+           doctorNames[i],
+           doctorSpecialists[i]);
+}
+
+printf("\nSelect Doctor: ");
+scanf("%d", &choice);
+getchar();
+
+if (choice < 1 || choice > doctorCount)
+{
+    printf("Invalid Doctor Selection!\n");
+    return;
+}
+
+strcpy(doctorName, doctorNames[choice - 1]);
+strcpy(doctorEmail, doctorEmails[choice - 1]);
+
+printf("\nSelected Doctor: %s\n", doctorName);
 
 printf("Enter patient name: ");
 fgets(patientName, sizeof(patientName), stdin);
@@ -327,9 +431,10 @@ if (file == NULL)
     printf("Error opening appointment database!\n");
     return;
 }
-fprintf(file, "%s,%s,%s,%s,%s,Pending\n",
+fprintf(file, "%s,%s,%s,%s,%s,%s,Pending\n",
         email,
         patientName,
+        doctorEmail,
         appointmentDate,
         appointmentTime,
         reason);
@@ -350,51 +455,60 @@ void appointmentHistory(const char *email)
     int found = 0;
 
     printf("\n");
-printf("=====================================\n");
-printf("          APPOINTMENT HISTORY\n");
-printf("=====================================\n");
+    printf("=====================================\n");
+    printf("          APPOINTMENT HISTORY\n");
+    printf("=====================================\n");
 
-file = fopen("database/appointments.csv", "r");
+    file = fopen("database/appointments.csv", "r");
 
-if (file == NULL)
-{
-    printf("Error opening appointment database!\n");
-    return;
-}
-
-while (fgets(line, sizeof(line), file) != NULL)
-{
-    token = strtok(line, ",");
-
-    if (token != NULL && strcmp(token, email) == 0)
+    if (file == NULL)
     {
-        found = 1;
-
-        printf("\n");
-        printf("-------------------------------------\n");
-
-        token = strtok(NULL, ",");
-        printf("Patient Name      : %s\n", token);
-
-        token = strtok(NULL, ",");
-        printf("Appointment Date  : %s\n", token);
-
-        token = strtok(NULL, ",");
-        printf("Appointment Time  : %s\n", token);
-
-        token = strtok(NULL, ",");
-        printf("Reason            : %s\n", token);
-
-        token = strtok(NULL, ",");
-        if (token != NULL)
-        {
-            token[strcspn(token, "\r\n")] = '\0';
-        }
-        printf("Status            : %s\n", token);
-
-        printf("-------------------------------------\n");
+        printf("Error opening appointment database!\n");
+        return;
     }
-}
+
+    while (fgets(line, sizeof(line), file) != NULL)
+    {
+        token = strtok(line, ",");
+
+        if (token != NULL && strcmp(token, email) == 0)
+        {
+            found = 1;
+
+            printf("\n");
+            printf("-------------------------------------\n");
+
+            token = strtok(NULL, ",");
+            if (token == NULL) continue;
+            printf("Patient Name      : %s\n", token);
+
+            token = strtok(NULL, ",");
+            if (token == NULL) continue;
+            printf("Doctor Email      : %s\n", token);
+
+            token = strtok(NULL, ",");
+            if (token == NULL) continue;
+            printf("Appointment Date  : %s\n", token);
+
+            token = strtok(NULL, ",");
+            if (token == NULL) continue;
+            printf("Appointment Time  : %s\n", token);
+
+            token = strtok(NULL, ",");
+            if (token == NULL) continue;
+            printf("Reason            : %s\n", token);
+
+            token = strtok(NULL, ",");
+            if (token != NULL)
+            {
+                token[strcspn(token, "\r\n")] = '\0';
+                printf("Status            : %s\n", token);
+            }
+
+            printf("-------------------------------------\n");
+        }
+    }
+
     fclose(file);
 
     if (!found)
@@ -402,4 +516,3 @@ while (fgets(line, sizeof(line), file) != NULL)
         printf("No appointment history found for this user.\n");
     }
 }
-

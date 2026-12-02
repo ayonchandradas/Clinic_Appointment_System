@@ -49,16 +49,20 @@ printf("Enter your choice: ");
         receptionistLogin();
         break;
     case 5:
-        if (isAdminRegistered())
+    if (isAdminRegistered())
     {
         adminLogin();
     }
     else
     {
         adminSetup();
-    }
 
-        break;
+        if (isAdminRegistered())
+        {
+            adminLogin();
+        }
+    }
+    break;
     case 6:
       printf("\n");
 printf("=====================================\n");
@@ -70,7 +74,7 @@ printf("=====================================\n");
         break;
     }
 
-} while (choice != 5);
+} while (choice != 6);
     
     return 0;
 }

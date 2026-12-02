@@ -286,6 +286,7 @@ char confirmPassword[50];
 char salt[33];
 char hash[65];
 FILE *file;
+char specialist[50];
 
 printf("\n");
 printf("=====================================\n");
@@ -299,6 +300,13 @@ name[strcspn(name, "\n")] = '\0';
 printf("Enter %s Email: ", role);
 fgets(email, sizeof(email), stdin);
 email[strcspn(email, "\n")] = '\0';
+
+if (strcmp(role, "doctor") == 0)
+{
+    printf("Enter Medical Specialist: ");
+    fgets(specialist, sizeof(specialist), stdin);
+    specialist[strcspn(specialist, "\n")] = '\0';
+}
 
 printf("Enter Password: ");
 fgets(password, sizeof(password), stdin);
@@ -365,8 +373,16 @@ if (file == NULL)
     return;
 }
 
-fprintf(file, "%s,%s,%s,%s,%s\n",
-        name, email, salt, hash, role);
+if (strcmp(role, "doctor") == 0)
+{
+    fprintf(file, "%s,%s,%s,%s,%s,%s\n",
+            name, email, salt, hash, role, specialist);
+}
+else
+{
+    fprintf(file, "%s,%s,%s,%s,%s\n",
+            name, email, salt, hash, role);
+}
 
 fclose(file);
 
