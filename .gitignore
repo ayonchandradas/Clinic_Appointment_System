@@ -1,0 +1,16 @@
+# Compiled files
+main
+*.o
+*.out
+
+# Database files
+database/users.csv
+database/appointments.csv
+database/admin_key.txt
+database/temp.csv
+
+# Mac system files
+.DS_Store
+
+# VS Code local settings
+.vscode/
